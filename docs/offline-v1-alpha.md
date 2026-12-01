@@ -7,8 +7,9 @@ standard-library SQLite.
 
 ## Offline install
 
-Use the wheel and checksum file from the same release. From the artifact
-directory, verify the hashes and install into a disposable environment.
+Download the wheel, `alpha-demo.json`, and `SHA256SUMS` from the same release.
+From the artifact directory, verify the hashes and install into a disposable
+environment.
 
 ```sh
 shasum -a 256 -c SHA256SUMS
