@@ -9,6 +9,8 @@ restarts and builds bounded context packets. The offline alpha reads a
 synthetic append-only JSONL source, checkpoints progress in SQLite, and
 checks a proposed next action against evidence for the current artifact revision.
 
+This standalone project informs Sagekeel CORE, an AI performance engine under active development; this repository is not a release of CORE.
+
 ## Quickstart
 
 From a source checkout with Python 3.11 or later and standard-library SQLite, run
