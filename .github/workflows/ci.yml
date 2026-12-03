@@ -1,0 +1,39 @@
+name: LCC offline verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.14']
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Check source and retained synthetic results
+        run: |
+          python -B -m unittest discover -s tests -v
+          python -B -m evaluation.standalone.prepare --check
+          python -B -m benchmarks.run --output "$RUNNER_TEMP/lcc-m3.json"
+          cmp benchmarks/results/m3.json "$RUNNER_TEMP/lcc-m3.json"
+      - name: Build and exercise the offline wheel
+        run: |
+          python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/lcc-wheel" .
+          python -m venv "$RUNNER_TEMP/lcc-installed"
+          "$RUNNER_TEMP/lcc-installed/bin/python" -m pip install --no-index --no-deps "$RUNNER_TEMP"/lcc-wheel/*.whl
+          "$RUNNER_TEMP/lcc-installed/bin/python" -m pip check
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/lcc-installed/bin/lcc-alpha-demo"
